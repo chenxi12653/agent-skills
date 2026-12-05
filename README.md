@@ -1,69 +1,26 @@
 # agent-skills
 
-skill 索引仓。**这里不存 skill 本体**，只存「谁做的、干什么用、装在哪」——正文跟着上游仓库走，本地副本不进 Git。
+skill 索引仓。不放正文，只放「谁做的、干什么用、什么时候用」；正文在本地 `skills/`，不入 Git。
 
-## 目录
+## 怎么读（五层，单向，不回头）
 
-```
-universal/              通用：任何一个宿主都能跑
-  tabbit.md
-  reverse-engineer-anything.md
-  verify-output.md
-by-agent/               宿主专有：只能在该宿主里用，登记备查
-  doubao/official-skills.md
-  dsh/plugins.md
-scripts/                配套工具（小，几十 KB）
-schema/                 manifest 字段契约
-outbox/                 运行产物，本地，不入库
-skills/                 skill 正文，本地，不入库（已 gitignore）
-```
+| 层 | 读什么 | 预算 |
+| --- | --- | --- |
+| L0 | 宿主注入的 `when` 一句话 | 30 token/条 |
+| L0.5 | `INDEX.md` 一页 | 400 |
+| L1 | 域目录下的条目，8 行封顶 | 180 |
+| L1.5 | `registry.json`、`manifest.json`：**脚本读，模型不读** | 0 |
+| L2 | `skills/<name>/SKILL.md` | 1.2k |
+| L3 | 先读 `.localrefs/<name>.md`，点名才进单文件 | 按文件 |
 
-## 总表
+三道闸门：单任务 ≤1.5k token 且 ≤3 层；一次只展开 1 个 skill；L3 禁止遍历目录，只许点名。
 
-| 通用 skill | 类型 | 作用 | 体积 |
-| --- | --- | --- | --- |
-| [tabbit](universal/tabbit.md) | cli | 驱动 Chromium，14 个站的抓取 playbook | 1.1 MB |
-| [reverse-engineer-anything](universal/reverse-engineer-anything.md) | mcp | 二进制 / Electron / 固件 / Android 逆向 | 250 KB |
-| [verify-output](universal/verify-output.md) | hosted | 独立审核层，出 `verdict.json` | 10 KB |
-
-| 宿主专有 | 说明 |
-| --- | --- |
-| [豆包](by-agent/doubao/official-skills.md) | 飞书全家桶、Office、creative、浏览器与桌面自动化，云端同步，不可移植 |
-| [dsh](by-agent/dsh/plugins.md) | 插件 + 运行时结构，skill 加载器目前是关的 |
-
-## 上下两条线
-
-通用 skill 正文放本地 `skills/<name>/`，由 `scripts/install.ps1` 挂到各宿主；仓库里只有一条索引。这样仓库常年几 KB，v1.3 MB 的 tabbit 也不会把 clone 拖慢。
+## 三条命令
 
 ```powershell
-# 拉一个 skill 到本地（以 tabbit 为例）
-git clone https://github.com/TabbitAi/tabbit-webmcp $env:TEMP\tabbit-upstream
-Copy-Item "$env:TEMP\tabbit-upstream" "$PWD\skills\tabbit" -Recurse
-pwsh -File scripts\install.ps1 -HostName doubao -Skill tabbit
+pwsh -File scripts\index.ps1                                  # 生成 INDEX.md + .localrefs，校验预算
+pwsh -File scripts\install.ps1 -HostName dsh -Domain acquire   # 按域挂载，先加 -DryRun 看会挂几条
+pwsh -File scripts\push-via-api.ps1 -Message "..."             # github.com 连不上时推送
 ```
 
-## 工具脚本
-
-```powershell
-pwsh -File scripts\doctor.ps1                  # 体检本地 skills 的 manifest 与入口
-pwsh -File scripts\new-task.ps1 -Skill tabbit  # 开任务目录
-pwsh -File scripts\verify.ps1 -Task <目录>      # 审核，返回码 0 = 过
-pwsh -File scripts\push-via-api.ps1 -Message "..."   # github.com 连不上时的推送兜底
-```
-
-`doctor.ps1` 扫的是本地 `skills/`，新 clone 下来是空的，属于正常。
-
-## 推送
-
-`github.com:443` 在国内经常连不上，`api.github.com` 通常可用：
-
-```powershell
-git push                                                   # 能连上时
-pwsh -File scripts\push-via-api.ps1 -Message "..."          # 兜底，走 REST 逐个传 blob
-```
-
-兜底通道推出来的 commit 哈希与本地不同。恢复网络后先 `git fetch origin`，再 `git reset --soft origin/main` 对齐，别直接 push。
-
-## 历史体积
-
-删掉的 `skills/` 约 1.3 MB，仍留在旧提交里。要彻底瘦身得重写历史（`git filter-repo`），一般没必要——clone 只拉最新树。
+域：获取 / 加工 / 交付 / 审核 / 编排 / 分析，另有宿主清单在 `hosts/`。改条目先改 `registry.json`。

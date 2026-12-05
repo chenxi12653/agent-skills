@@ -1,0 +1,62 @@
+{
+  "tabbit": {
+    "domain": "acquire",
+    "entry": "cli",
+    "host": ["any"],
+    "state": "installed",
+    "when": "按站抓取公开内容",
+    "desc": "驱动 Chromium 抓取 14 个站，带登录态复用",
+    "src": "https://github.com/TabbitAi/tabbit-webmcp",
+    "doc": "acquire/tabbit.md",
+    "local": "skills/tabbit",
+    "v": "0.2.0"
+  },
+  "reverse-engineer-anything": {
+    "domain": "analyze",
+    "entry": "mcp",
+    "host": ["any"],
+    "state": "installed",
+    "when": "逆向二进制或网页应用",
+    "desc": "REA，274 个工具，覆盖原生、Electron、固件、Android",
+    "src": "https://github.com/morluto/rea",
+    "doc": "analyze/reverse-engineer-anything.md",
+    "local": "skills/reverse-engineer-anything",
+    "v": "0.2.0"
+  },
+  "verify-output": {
+    "domain": "review",
+    "entry": "hosted",
+    "host": ["any"],
+    "state": "installed",
+    "when": "验收产物或复查数据",
+    "desc": "独立审核层，按规则表判定并出 verdict.json",
+    "src": "local",
+    "doc": "review/verify-output.md",
+    "local": "skills/verify-output",
+    "v": "0.1.0"
+  },
+  "host-doubao": {
+    "domain": "host",
+    "entry": "hosted",
+    "host": ["doubao"],
+    "state": "indexed",
+    "when": "在豆包端做事",
+    "desc": "豆包内置与云端同步的能力清单，不可移植",
+    "src": "local",
+    "doc": "hosts/doubao.md",
+    "local": "",
+    "v": "-"
+  },
+  "host-dsh": {
+    "domain": "host",
+    "entry": "hosted",
+    "host": ["dsh"],
+    "state": "indexed",
+    "when": "在 dsh 里做事",
+    "desc": "dsh 插件与运行时清单，skill 加载器未启用",
+    "src": "local",
+    "doc": "hosts/dsh.md",
+    "local": "",
+    "v": "-"
+  }
+}

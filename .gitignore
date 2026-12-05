@@ -5,3 +5,4 @@ node_modules/
 Thumbs.db
 # skill 正文只留本地，仓库只放索引
 skills/
+.localrefs/
