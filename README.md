@@ -23,4 +23,4 @@ pwsh -File scripts\install.ps1 -HostName dsh -Domain acquire   # 按域挂载，
 pwsh -File scripts\push-via-api.ps1 -Message "..."             # github.com 连不上时推送
 ```
 
-域：获取 / 加工 / 交付 / 审核 / 编排 / 分析，另有宿主清单在 `hosts/`。改条目先改 `registry.json`。
+域：获取 / 加工 / 交付 / 审核 / 编排 / 分析，另有宿主清单在 `hosts/`。改条目先改 `registry.json`，再在 `log/CHANGELOG.md` 补一条；脚本参数看 `log/usage.md`。
