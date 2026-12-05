@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Agent Skill Manifest",
+  "type": "object",
+  "required": ["name", "version", "summary", "entry", "platforms", "hosts"],
+  "additionalProperties": true,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "必须与目录名一致"
+    },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "summary": { "type": "string", "maxLength": 200 },
+    "entry": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["cli", "mcp", "hosted", "hybrid"] },
+        "windows": { "type": "string" },
+        "macos": { "type": "string" },
+        "linux": { "type": "string" },
+        "server": { "type": "string" },
+        "fallback_cli": { "type": "string" },
+        "probe": { "type": "string", "description": "自检命令，doctor 会调用" }
+      }
+    },
+    "env": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "required": { "type": "boolean" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "enum": ["oauth", "token", "cookie", "keyfile", "none"] },
+          "ref": { "type": "string", "description": "统一占位符，如 @@qixin_token，由宿主注入，禁止写明文" }
+        }
+      }
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "enum": ["runtime", "engine", "binary", "service"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "properties": {
+        "windows": { "enum": ["full", "partial", "none"] },
+        "macos": { "enum": ["full", "partial", "none"] },
+        "linux": { "enum": ["full", "partial", "none"] }
+      }
+    },
+    "hosts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["install", "status"],
+        "properties": {
+          "install": { "type": "string" },
+          "status": { "enum": ["verified", "untested", "broken", "unsupported"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "properties": {
+        "outbox": { "type": "string" },
+        "formats": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "checks": { "type": "array", "items": { "type": "string" } },
+        "verifier": { "type": "string", "description": "独立审核 skill 的名字，留空表示未接入" }
+      }
+    },
+    "status": { "enum": ["verified-local", "draft", "deprecated"] }
+  }
+}

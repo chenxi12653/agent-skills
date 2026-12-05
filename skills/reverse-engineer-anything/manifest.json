@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/manifest.schema.json",
+  "name": "reverse-engineer-anything",
+  "version": "0.1.0",
+  "summary": "对原生、Electron/JS、固件、浏览器目标做逆向分析，并能从实例或抓包构建应用的 AgentEnv 包",
+  "entry": {
+    "type": "mcp",
+    "server": "rea",
+    "fallback_cli": "npx -y rea-agents@7.0.0 analyze-javascript-application <path> --json",
+    "probe": "rea doctor"
+  },
+  "env": [],
+  "credentials": [],
+  "requires": [
+    { "name": "node", "kind": "runtime", "note": "npx 走通即可" },
+    { "name": "ghidra", "kind": "engine", "note": "本机 .dsh/plugins/rea-bundle 已缓存 12.2" },
+    { "name": "jdk", "kind": "engine", "note": "Ghidra 依赖" },
+    { "name": "jadx", "kind": "engine", "note": "仅 Android 目标需要" },
+    { "name": "ida", "kind": "engine", "note": "可选，没有则降级到 Ghidra" }
+  ],
+  "platforms": {
+    "windows": "full",
+    "macos": "full",
+    "linux": "full"
+  },
+  "hosts": {
+    "doubao": { "install": "%USERPROFILE%\\.agents\\skills", "status": "verified", "note": "需另行注册 MCP server" },
+    "claude-code": { "install": "~/.claude/skills", "status": "untested" },
+    "codex": { "install": "~/.codex/skills", "status": "untested" },
+    "cursor": { "install": "~/.cursor/skills", "status": "untested" }
+  },
+  "artifacts": {
+    "outbox": "outbox/rea",
+    "formats": ["json", "md"],
+    "note": "证据必须内联保留，服务端未声明 retained references 时不得引用外链"
+  },
+  "review": {
+    "checks": [
+      "每条结论必须能指到具体的二进制、文件偏移、函数名或请求样本",
+      "未建立运行证据前，不得把推测写成事实",
+      "工具不可用时走 recovery 阶梯，不重复无效调用"
+    ]
+  },
+  "status": "verified-local"
+}

@@ -1,1 +1,55 @@
-init
+# agent-skills
+
+跨宿主可移植的 skill 仓。一个 skill = 一份纯文本 SOP + 一份机器可读的 `manifest.json`。
+宿主（豆包 / Claude Code / Codex / Cursor）只负责把目录挂进去，skill 自己不写平台专属的工具名。
+
+## 为什么 manifest 用 JSON 而不是 YAML
+
+`scripts/doctor.ps1` 要零依赖运行。PowerShell 没有内置 YAML 解析器，装模块会把自检本身变成一个新的失败点。JSON 用 `ConvertFrom-Json` 就能校验，代价只是多几个引号。
+
+## 目录约定
+
+```
+skills/
+  <name>/
+    SKILL.md          # 判断与流程，纯文本，模型无关
+    manifest.json     # 依赖、入口、凭证、平台可用性、审核规则
+    references/       # 需要时才读的长文档
+    playbooks/        # 可选的站内操作手册（tabbit 用）
+schema/manifest.schema.json
+scripts/
+  doctor.ps1          # 校验 manifest + 入口路径 + 环境变量，-Probe 跑一次真探测
+  install.ps1         # 把 skills 挂到某个宿主的 skill 根目录
+outbox/               # 运行产物，按 <skill>/<日期>/<任务id>/ 落盘，不入库
+```
+
+## 三条命令
+
+```powershell
+pwsh -File scripts\doctor.ps1            # 体检
+pwsh -File scripts\doctor.ps1 -Probe     # 体检并调用每个 skill 的探测命令
+pwsh -File scripts\install.ps1 -HostName claude-code -Skill all
+```
+
+`install.ps1` 默认建目录联接（Junction），仓库改动立刻反映到宿主；加 `-Copy` 则复制一份独立副本。
+
+## 加一个新 skill
+
+1. 建 `skills/<name>/`，写 `SKILL.md`：只写什么时候用、按什么顺序判断、什么情况下停。
+2. 写 `manifest.json`，字段照 `schema/manifest.schema.json`。`name` 必须等于目录名。
+3. 跑 `doctor.ps1`，入口路径不通就不算完成。
+4. 至少在一个宿主上标 `verified`，其余先留 `untested`。
+
+## 审核怎么接
+
+`manifest.json` 里的 `review.checks` 是给**另一个 agent** 看的验收清单，`review.verifier` 指向独立审核 skill 的名字。
+原则：执行者不给自己打分。审核者只读产物 + 清单，输出 pass/fail 写回同一张表；fail 时带返工指令回到执行者。
+
+## 当前收录
+
+| skill | 类型 | Windows | macOS | Linux | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| tabbit | cli（Chromium + 站内 playbook） | full | full | full | 本机已验证 |
+| reverse-engineer-anything | mcp（REA，需注册服务端） | full | full | full | 本机已验证 |
+
+REA 的 skill 安装不等于 MCP 服务端已注册。装完还要跑 `rea setup`，或者走 CLI 兜底路径。
