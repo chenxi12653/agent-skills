@@ -1,7 +1,7 @@
 {
   "$schema": "../../schema/manifest.schema.json",
   "name": "tabbit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "summary": "用 Tabbit CLI 驱动 Chromium，按站内 playbook 完成抓取、登录态复用与页面交互",
   "entry": {
     "type": "cli",
@@ -41,6 +41,7 @@
     "formats": ["json", "md"]
   },
   "review": {
+    "verifier": "verify-output",
     "checks": [
       "每个 playbook 的抽取结果必须带 url 与抓取时间",
       "字段完整性以 playbook 内 manifest.json 的字段表为准",

@@ -20,15 +20,21 @@ schema/manifest.schema.json
 scripts/
   doctor.ps1          # 校验 manifest + 入口路径 + 环境变量，-Probe 跑一次真探测
   install.ps1         # 把 skills 挂到某个宿主的 skill 根目录
+  new-task.ps1        # 开任务目录，产物统一落这里
+  verify.ps1          # 机器审核，按规则表出 verdict.json
+  push-via-api.ps1    # git 连不上时的推送兜底
 outbox/               # 运行产物，按 <skill>/<日期>/<任务id>/ 落盘，不入库
 ```
 
-## 三条命令
+## 六条命令
 
 ```powershell
-pwsh -File scripts\doctor.ps1            # 体检
-pwsh -File scripts\doctor.ps1 -Probe     # 体检并调用每个 skill 的探测命令
+pwsh -File scripts\doctor.ps1                        # 体检
+pwsh -File scripts\doctor.ps1 -Probe                 # 体检并调用每个 skill 的探测命令
 pwsh -File scripts\install.ps1 -HostName claude-code -Skill all
+$t = pwsh -File scripts\new-task.ps1 -Skill tabbit   # 开任务目录，输出路径
+pwsh -File scripts\verify.ps1 -Task $t               # 审这个任务，写 verdict.json
+pwsh -File scripts\verify.ps1 -SelfTest              # 审核器自检
 ```
 
 `install.ps1` 默认建目录联接（Junction），仓库改动立刻反映到宿主；加 `-Copy` 则复制一份独立副本。
@@ -44,6 +50,18 @@ pwsh -File scripts\install.ps1 -HostName claude-code -Skill all
 
 `manifest.json` 里的 `review.checks` 是给**另一个 agent** 看的验收清单，`review.verifier` 指向独立审核 skill 的名字。
 原则：执行者不给自己打分。审核者只读产物 + 清单，输出 pass/fail 写回同一张表；fail 时带返工指令回到执行者。
+
+已接上 `verify-output`：机器检查跑 `verify.ps1`（必填字段、url 合法性、ISO 时间戳、去重、条数区间），机器判不了的交给审核 agent 抽样判断。判定写到任务目录的 `verdict.json`，没有这个文件视为未完成。
+
+流程是三条命令串起来：
+
+```powershell
+$t = pwsh -File scripts\new-task.ps1 -Skill tabbit
+# ... 执行者往 $t\data.json 的 items 里写记录 ...
+pwsh -File scripts\verify.ps1 -Task $t     # 返回码 0 = 过，1 = 打回
+```
+
+打回时 `rework` 字段写清了改哪一条、怎么改；执行者按它返工后重跑，直到返回 0。
 
 ## 推送
 
@@ -62,5 +80,6 @@ pwsh -File scripts\push-via-api.ps1 -Message "..."   # 连不上时的兜底
 | --- | --- | --- | --- | --- | --- |
 | tabbit | cli（Chromium + 站内 playbook） | full | full | full | 本机已验证 |
 | reverse-engineer-anything | mcp（REA，需注册服务端） | full | full | full | 本机已验证 |
+| verify-output | hosted（审核器） | full | partial | partial | 本机自检通过 |
 
 REA 的 skill 安装不等于 MCP 服务端已注册。装完还要跑 `rea setup`，或者走 CLI 兜底路径。

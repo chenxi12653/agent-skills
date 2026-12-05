@@ -1,7 +1,7 @@
 {
   "$schema": "../../schema/manifest.schema.json",
   "name": "reverse-engineer-anything",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "summary": "对原生、Electron/JS、固件、浏览器目标做逆向分析，并能从实例或抓包构建应用的 AgentEnv 包",
   "entry": {
     "type": "mcp",
@@ -35,6 +35,7 @@
     "note": "证据必须内联保留，服务端未声明 retained references 时不得引用外链"
   },
   "review": {
+    "verifier": "verify-output",
     "checks": [
       "每条结论必须能指到具体的二进制、文件偏移、函数名或请求样本",
       "未建立运行证据前，不得把推测写成事实",
