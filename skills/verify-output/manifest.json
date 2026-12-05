@@ -19,6 +19,7 @@
   },
   "hosts": {
     "doubao": { "install": "%USERPROFILE%\\.agents\\skills", "status": "untested" },
+    "dsh": { "install": "~/.dsh/skills", "status": "untested", "note": "需开启 cordis 的 skill-filesystem 插件" },
     "claude-code": { "install": "~/.claude/skills", "status": "untested" },
     "codex": { "install": "~/.codex/skills", "status": "untested" },
     "cursor": { "install": "~/.cursor/skills", "status": "untested" }

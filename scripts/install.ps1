@@ -1,7 +1,7 @@
 # 把仓库里的 skill 装到各宿主的 skill 根目录
-# 用法: pwsh -File scripts\install.ps1 -HostName doubao|claude-code|codex|cursor [-Skill all|名字] [-Copy]
+# 用法: pwsh -File scripts\install.ps1 -HostName doubao|dsh|claude-code|codex|cursor [-Skill all|名字] [-Copy]
 param(
-  [Parameter(Mandatory = $true)][ValidateSet('doubao', 'claude-code', 'codex', 'cursor')][string]$HostName,
+  [Parameter(Mandatory = $true)][ValidateSet('doubao', 'dsh', 'claude-code', 'codex', 'cursor')][string]$HostName,
   [string]$Skill = 'all',
   [switch]$Copy
 )
@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $targets = @{
   'doubao'      = "$env:USERPROFILE\.agents\skills"
+  'dsh'         = "$env:USERPROFILE\.dsh\skills"
   'claude-code' = "$env:USERPROFILE\.claude\skills"
   'codex'       = "$env:USERPROFILE\.codex\skills"
   'cursor'      = "$env:USERPROFILE\.cursor\skills"
@@ -32,7 +33,7 @@ foreach ($n in $names) {
     Write-Host "复制 $n -> $dst" -ForegroundColor Green
   } else {
     New-Item -ItemType Junction -Path $dst -Target $src | Out-Null
-    Write-Host "链接 $n -> $dst" -ForegroundColor Green
+    Write-Host "链接 $n : $dst -> $src" -ForegroundColor Green
   }
 }
 

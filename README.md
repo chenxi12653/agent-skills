@@ -31,11 +31,32 @@ outbox/               # 运行产物，按 <skill>/<日期>/<任务id>/ 落盘�
 ```powershell
 pwsh -File scripts\doctor.ps1                        # 体检
 pwsh -File scripts\doctor.ps1 -Probe                 # 体检并调用每个 skill 的探测命令
-pwsh -File scripts\install.ps1 -HostName claude-code -Skill all
+pwsh -File scripts\install.ps1 -HostName dsh -Skill all        # 挂到 dsh（另有 doubao / claude-code / codex / cursor）
 $t = pwsh -File scripts\new-task.ps1 -Skill tabbit   # 开任务目录，输出路径
 pwsh -File scripts\verify.ps1 -Task $t               # 审这个任务，写 verdict.json
 pwsh -File scripts\verify.ps1 -SelfTest              # 审核器自检
 ```
+
+## dsh 侧接入
+
+skill 挂在 `~/.dsh/skills`，用 Junction 指向本仓库，改仓库即刻生效。
+
+但 dsh 现在**不会读它**。`~/.dsh/profiles/desktop/cordis.yml` 里：
+
+```yaml
+- id: skill-filesystem
+  name: '@deepseek-ai/dsh-skill-filesystem'
+  disabled: true
+```
+
+`@deepseek-ai/dsh-skill` 是开着的，真正扫描文件系统的 `dsh-skill-filesystem` 是关的——这就是为什么整个 `.dsh` 目录里一个 `SKILL.md` 都没有。
+
+这个包的源码不在 `node_modules` 里，配置字段（扫描哪些目录、要不要 frontmatter 校验）无从确认，所以没直接改 `cordis.yml`。两种做法：
+
+- 在 dsh 客户端的插件面板里启用 `skill-filesystem`，配置指到 `~/.dsh/skills`，然后重启宿主；
+- 或者确认它的 config schema 之后，在 `cordis.yml` 里把 `disabled: true` 去掉并补 config。
+
+在它启用之前，`manifest.json` 里 dsh 这一行的 `status` 一律保持 `untested`。
 
 `install.ps1` 默认建目录联接（Junction），仓库改动立刻反映到宿主；加 `-Copy` 则复制一份独立副本。
 
