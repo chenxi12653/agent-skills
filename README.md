@@ -45,6 +45,17 @@ pwsh -File scripts\install.ps1 -HostName claude-code -Skill all
 `manifest.json` 里的 `review.checks` 是给**另一个 agent** 看的验收清单，`review.verifier` 指向独立审核 skill 的名字。
 原则：执行者不给自己打分。审核者只读产物 + 清单，输出 pass/fail 写回同一张表；fail 时带返工指令回到执行者。
 
+## 推送
+
+`github.com:443` 在国内经常连不上，而 `api.github.com` 通常可用。两条通道：
+
+```powershell
+git push                                      # 能连上时用
+pwsh -File scripts\push-via-api.ps1 -Message "..."   # 连不上时的兜底
+```
+
+兜底通道走 REST API 逐个上传 blob，推出来的 commit 哈希与本地不同。恢复网络后先 `git fetch origin`，再 `git reset --soft origin/main` 对齐，别直接 push，否则会留下两条历史。
+
 ## 当前收录
 
 | skill | 类型 | Windows | macOS | Linux | 状态 |
