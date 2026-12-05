@@ -58,6 +58,27 @@ skill 挂在 `~/.dsh/skills`，用 Junction 指向本仓库，改仓库即刻生
 
 在它启用之前，`manifest.json` 里 dsh 这一行的 `status` 一律保持 `untested`。
 
+### 补齐：插件没装
+
+从 npm 拉了 `@deepseek-ai/dsh-skill-filesystem@0.0.1-rc.3` 的包来看，它的行为是这样：
+
+| 项 | 值 |
+| --- | --- |
+| 扫描根（按优先级） | `<项目>/.dsh/skills` → `<项目>/.agents/skills` → `customSkillDirs` → `~/.dsh/skills` → `~/.agents/skills` |
+| 支持格式 | `<name>/SKILL.md` 或 `<name>.md`，**不递归**找嵌套 SKILL.md |
+| frontmatter | 必须有 `name`（kebab-case）和 `description` |
+| 关键配置 | `includeDefaultRoots`、`customSkillDirs`、`dshHome`、`agentsHome`、`watch` |
+
+也就是说 `~/.dsh/skills` 正是它默认会扫的目录，本仓库的三个 skill 挂上去就能被发现，不用配 `customSkillDirs`。
+
+但 `@deepseek-ai/dsh-skill-filesystem` 这个包**本机根本没装**——`profiles/desktop/node_modules` 和 `dsh-runtimes` 里都找不到，`cordis.yml` 里只是引用了名字。所以现在把 `disabled` 改成 false 只会得到一个解析失败的插件，而不是能用的加载器。要真跑通，顺序是：
+
+```powershell
+cd $env:USERPROFILE\.dsh\profiles\desktop
+pnpm add @deepseek-ai/dsh-skill-filesystem
+# 再把 cordis.yml 里 skill-filesystem 的 disabled 去掉，重启 dsh
+```
+
 `install.ps1` 默认建目录联接（Junction），仓库改动立刻反映到宿主；加 `-Copy` 则复制一份独立副本。
 
 ## 加一个新 skill
